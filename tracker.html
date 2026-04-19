@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meal &amp; Symptom Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#1C1C24" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tracker" />
+  <style>
+    :root {
+      --bg: #1C1C24;
+      --bg-elevated: #24242E;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-strong: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --accent: #F97066;
+      --accent-2: #E06C54;
+      --accent-soft: rgba(249, 112, 102, 0.14);
+      --accent-ring: rgba(249, 112, 102, 0.35);
+
+      --intensity-light: #F5C063;
+      --intensity-light-2: #E8A94A;
+      --intensity-light-soft: rgba(245, 192, 99, 0.16);
+      --intensity-light-border: rgba(245, 192, 99, 0.4);
+
+      --intensity-moderate: #F97066;
+      --intensity-moderate-2: #E06C54;
+      --intensity-moderate-soft: rgba(249, 112, 102, 0.16);
+      --intensity-moderate-border: rgba(249, 112, 102, 0.4);
+
+      --intensity-strong: #D63B6F;
+      --intensity-strong-2: #B12A5C;
+      --intensity-strong-soft: rgba(214, 59, 111, 0.18);
+      --intensity-strong-border: rgba(214, 59, 111, 0.45);
+
+      --text-primary: #F5F3F0;
+      --text-secondary: #A8A29C;
+      --text-muted: #7A746F;
+      --error: #F87171;
+      --error-soft: rgba(248, 113, 113, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(249, 112, 102, 0.14), transparent 60%),
+        radial-gradient(700px 400px at 95% 10%, rgba(214, 59, 111, 0.08), transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 56px 20px 96px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header.page-header {
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin: 0 0 6px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #C9C6C2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header.page-header p {
+      color: var(--text-secondary);
+      margin: 0;
+      font-size: 13px;
+    }
+
+    section {
+      margin-bottom: 32px;
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin: 0 0 14px;
+      color: var(--text-muted);
+    }
+
+    form.entry-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 60px -30px rgba(0, 0, 0, 0.6);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    input[type="text"],
+    input[type="datetime-local"],
+    textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="text"]:focus,
+    input[type="datetime-local"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    input[type="datetime-local"] {
+      color-scheme: dark;
+      min-height: 44px;
+    }
+
+    .quick-time {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .time-chip {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 8px 14px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+    }
+
+    .time-chip:hover:not(.active) {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .time-chip.active {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #1C1C24;
+      border-color: transparent;
+      box-shadow: 0 6px 20px -6px rgba(249, 112, 102, 0.55), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+    }
+
+    .custom-time-input {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .custom-time-input.visible {
+      display: block;
+      animation: fadeSlide 200ms ease;
+    }
+
+    @media (max-width: 480px) {
+      .time-chip {
+        flex: 1 1 calc(33.333% - 6px);
+        min-width: 0;
+      }
+      .time-chip[data-quick="custom"] {
+        flex-basis: 100%;
+      }
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+      font-family: inherit;
+    }
+
+    .field.invalid input[type="text"],
+    .field.invalid .pill-group {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px var(--error-soft);
+    }
+
+    .error-text {
+      display: none;
+      color: var(--error);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .field.invalid .error-text {
+      display: block;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      gap: 2px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .pill {
+      background: transparent;
+      border: none;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+
+    .pill:hover:not(.active) {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .pill.active {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #1C1C24;
+      box-shadow: 0 6px 20px -6px rgba(249, 112, 102, 0.6), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+    }
+
+    .pill[data-intensity="Light"].active {
+      background: linear-gradient(180deg, var(--intensity-light) 0%, var(--intensity-light-2) 100%);
+      color: #1C1C24;
+      box-shadow: 0 6px 20px -6px rgba(245, 192, 99, 0.55), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+    }
+
+    .pill[data-intensity="Moderate"].active {
+      background: linear-gradient(180deg, var(--intensity-moderate) 0%, var(--intensity-moderate-2) 100%);
+      color: #1C1C24;
+      box-shadow: 0 6px 20px -6px rgba(249, 112, 102, 0.6), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+    }
+
+    .pill[data-intensity="Strong"].active {
+      background: linear-gradient(180deg, var(--intensity-strong) 0%, var(--intensity-strong-2) 100%);
+      color: #FFF0F5;
+      box-shadow: 0 6px 20px -6px rgba(214, 59, 111, 0.6), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+    }
+
+    #intensity-field {
+      display: none;
+    }
+
+    #intensity-field.visible {
+      display: block;
+      animation: fadeSlide 200ms ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    button.primary {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #1C1C24;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+      box-shadow: 0 10px 28px -10px rgba(249, 112, 102, 0.65), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+    }
+
+    button.primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    button.primary:active {
+      transform: translateY(0);
+    }
+
+    .entries {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0 4px;
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .day-divider:first-child {
+      margin-top: 0;
+    }
+
+    .day-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
+    }
+
+    .day-divider .day-count {
+      color: var(--text-muted);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      font-size: 10px;
+    }
+
+    .entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      position: relative;
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      transition: border-color 160ms ease, background 160ms ease;
+    }
+
+    .entry:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-strong);
+    }
+
+    .entry.flagged {
+      border-left: 3px solid var(--accent);
+      background: linear-gradient(90deg, var(--accent-soft) 0%, var(--surface) 40%);
+    }
+
+    .entry.flagged:hover {
+      background: linear-gradient(90deg, var(--accent-soft) 0%, var(--surface-strong) 40%);
+    }
+
+    .entry.flagged.intensity-Light {
+      border-left-color: var(--intensity-light);
+      background: linear-gradient(90deg, var(--intensity-light-soft) 0%, var(--surface) 45%);
+    }
+
+    .entry.flagged.intensity-Light:hover {
+      background: linear-gradient(90deg, var(--intensity-light-soft) 0%, var(--surface-strong) 45%);
+    }
+
+    .entry.flagged.intensity-Moderate {
+      border-left-color: var(--intensity-moderate);
+      background: linear-gradient(90deg, var(--intensity-moderate-soft) 0%, var(--surface) 45%);
+    }
+
+    .entry.flagged.intensity-Moderate:hover {
+      background: linear-gradient(90deg, var(--intensity-moderate-soft) 0%, var(--surface-strong) 45%);
+    }
+
+    .entry.flagged.intensity-Strong {
+      border-left-color: var(--intensity-strong);
+      background: linear-gradient(90deg, var(--intensity-strong-soft) 0%, var(--surface) 50%);
+    }
+
+    .entry.flagged.intensity-Strong:hover {
+      background: linear-gradient(90deg, var(--intensity-strong-soft) 0%, var(--surface-strong) 50%);
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .entry-title {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      margin: 0;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .entry-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .entry-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .entry-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .entry.flagged .entry-meta span.belching-tag {
+      background: var(--accent-soft);
+      border-color: rgba(249, 112, 102, 0.35);
+      color: var(--accent);
+    }
+
+    .entry.flagged.intensity-Light .entry-meta span.belching-tag {
+      background: var(--intensity-light-soft);
+      border-color: var(--intensity-light-border);
+      color: var(--intensity-light);
+    }
+
+    .entry.flagged.intensity-Moderate .entry-meta span.belching-tag {
+      background: var(--intensity-moderate-soft);
+      border-color: var(--intensity-moderate-border);
+      color: var(--intensity-moderate);
+    }
+
+    .entry.flagged.intensity-Strong .entry-meta span.belching-tag {
+      background: var(--intensity-strong-soft);
+      border-color: var(--intensity-strong-border);
+      color: var(--intensity-strong);
+    }
+
+    .entry-meta span strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .entry.flagged .entry-meta span.belching-tag strong {
+      color: inherit;
+    }
+
+    .entry-notes {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .entry-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .link-button {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 160ms ease;
+      font-weight: 500;
+    }
+
+    .link-button:hover {
+      color: var(--text-primary);
+    }
+
+    .link-button.danger:hover {
+      color: var(--error);
+    }
+
+    .link-button.confirm {
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .data-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.secondary {
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    button.secondary:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-strong);
+    }
+
+    .status-message {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-height: 16px;
+    }
+
+    .status-message.error {
+      color: var(--error);
+    }
+
+    ::selection {
+      background: var(--accent-ring);
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 480px) {
+      main {
+        padding: 36px 16px 72px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      form.entry-form {
+        padding: 16px;
+      }
+
+      .entry-header {
+        flex-direction: column;
+        gap: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <h1>Meal &amp; Symptom Tracker</h1>
+      <p>Log meals and note any belching to spot patterns over time.</p>
+    </header>
+
+    <section aria-labelledby="new-entry-heading">
+      <h2 id="new-entry-heading">New entry</h2>
+      <form class="entry-form" id="entry-form" novalidate>
+        <div class="field" id="meal-field">
+          <label for="meal-name">Meal</label>
+          <input type="text" id="meal-name" name="meal-name" autocomplete="off" placeholder="e.g. Greek salad" />
+          <div class="error-text">Meal name is required.</div>
+        </div>
+
+        <div class="field">
+          <label for="meal-time">When</label>
+          <div class="quick-time" id="quick-time" role="radiogroup" aria-label="Quick time">
+            <button type="button" class="time-chip active" data-quick="now" role="radio" aria-checked="true">Now</button>
+            <button type="button" class="time-chip" data-quick="-1h" role="radio" aria-checked="false">1h ago</button>
+            <button type="button" class="time-chip" data-quick="-2h" role="radio" aria-checked="false">2h ago</button>
+            <button type="button" class="time-chip" data-quick="yesterday" role="radio" aria-checked="false">Yesterday</button>
+            <button type="button" class="time-chip" data-quick="custom" role="radio" aria-checked="false">Custom…</button>
+          </div>
+          <input type="datetime-local" id="meal-time" name="meal-time" class="custom-time-input" />
+        </div>
+
+        <div class="field">
+          <label>Belching</label>
+          <div class="pill-group" role="radiogroup" aria-label="Belching">
+            <button type="button" class="pill active" data-belching="no" role="radio" aria-checked="true">No</button>
+            <button type="button" class="pill" data-belching="yes" role="radio" aria-checked="false">Yes</button>
+          </div>
+        </div>
+
+        <div class="field" id="intensity-field">
+          <label>Intensity</label>
+          <div class="pill-group" role="radiogroup" aria-label="Intensity">
+            <button type="button" class="pill" data-intensity="Light" role="radio" aria-checked="false">Light</button>
+            <button type="button" class="pill" data-intensity="Moderate" role="radio" aria-checked="false">Moderate</button>
+            <button type="button" class="pill" data-intensity="Strong" role="radio" aria-checked="false">Strong</button>
+          </div>
+          <div class="error-text">Select an intensity level.</div>
+        </div>
+
+        <div class="field">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" placeholder="Anything worth remembering"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="primary">Save entry</button>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="entries-heading">
+      <h2 id="entries-heading">Entries</h2>
+      <div class="entries" id="entries"></div>
+    </section>
+
+    <section aria-labelledby="data-heading">
+      <h2 id="data-heading">Data</h2>
+      <div class="data-actions">
+        <button type="button" class="secondary" id="export-btn">Export backup</button>
+        <button type="button" class="secondary" id="import-btn">Import backup</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden />
+      </div>
+      <div class="status-message" id="data-status" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'meal-tracker.entries.v1';
+      const INTENSITY_VALUES = ['Light', 'Moderate', 'Strong'];
+
+      const form = document.getElementById('entry-form');
+      const mealField = document.getElementById('meal-field');
+      const mealInput = document.getElementById('meal-name');
+      const timeInput = document.getElementById('meal-time');
+      const quickTimeGroup = document.getElementById('quick-time');
+      const belchingGroup = form.querySelector('[aria-label="Belching"]');
+      const intensityField = document.getElementById('intensity-field');
+      const intensityGroup = form.querySelector('[aria-label="Intensity"]');
+      const notesInput = document.getElementById('notes');
+      const entriesContainer = document.getElementById('entries');
+
+      let belching = 'no';
+      let intensity = null;
+      let quickTime = 'now';
+      const deleteTimers = new Map();
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveEntries(entries) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      }
+
+      function toDatetimeLocalValue(date) {
+        const pad = (n) => String(n).padStart(2, '0');
+        const y = date.getFullYear();
+        const m = pad(date.getMonth() + 1);
+        const d = pad(date.getDate());
+        const h = pad(date.getHours());
+        const min = pad(date.getMinutes());
+        return `${y}-${m}-${d}T${h}:${min}`;
+      }
+
+      function formatDisplayTime(isoString) {
+        const date = new Date(isoString);
+        if (isNaN(date.getTime())) return isoString;
+        return date.toLocaleString(undefined, {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function formatTimeOnly(isoString) {
+        const date = new Date(isoString);
+        if (isNaN(date.getTime())) return isoString;
+        return date.toLocaleTimeString(undefined, {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function dayKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatDayLabel(date) {
+        const now = new Date();
+        const today = dayKey(now);
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        const key = dayKey(date);
+        if (key === today) return 'Today';
+        if (key === dayKey(yesterday)) return 'Yesterday';
+        const sameYear = date.getFullYear() === now.getFullYear();
+        return date.toLocaleDateString(undefined, {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          year: sameYear ? undefined : 'numeric'
+        });
+      }
+
+      function groupEntriesByDay(entries) {
+        const groups = [];
+        const byKey = new Map();
+        for (const entry of entries) {
+          const date = new Date(entry.time);
+          if (isNaN(date.getTime())) continue;
+          const key = dayKey(date);
+          let group = byKey.get(key);
+          if (!group) {
+            group = { key, label: formatDayLabel(date), items: [] };
+            byKey.set(key, group);
+            groups.push(group);
+          }
+          group.items.push(entry);
+        }
+        return groups;
+      }
+
+      function setDatetimeToNow() {
+        timeInput.value = toDatetimeLocalValue(new Date());
+      }
+
+      function computeQuickTimeDate(quick) {
+        const now = new Date();
+        if (quick === 'now') return now;
+        if (quick === '-1h') return new Date(now.getTime() - 60 * 60 * 1000);
+        if (quick === '-2h') return new Date(now.getTime() - 2 * 60 * 60 * 1000);
+        if (quick === 'yesterday') {
+          const d = new Date(now);
+          d.setDate(d.getDate() - 1);
+          return d;
+        }
+        return now;
+      }
+
+      function setQuickTime(value) {
+        quickTime = value;
+        quickTimeGroup.querySelectorAll('.time-chip').forEach((btn) => {
+          const active = btn.dataset.quick === value;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+        if (value === 'custom') {
+          timeInput.classList.add('visible');
+          if (!timeInput.value) setDatetimeToNow();
+          timeInput.focus();
+        } else {
+          timeInput.classList.remove('visible');
+          timeInput.value = toDatetimeLocalValue(computeQuickTimeDate(value));
+        }
+      }
+
+      function setBelching(value) {
+        belching = value;
+        belchingGroup.querySelectorAll('.pill').forEach((btn) => {
+          const active = btn.dataset.belching === value;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+        if (value === 'yes') {
+          intensityField.classList.add('visible');
+        } else {
+          intensityField.classList.remove('visible');
+          setIntensity(null);
+          intensityField.classList.remove('invalid');
+        }
+      }
+
+      function setIntensity(value) {
+        intensity = value;
+        intensityGroup.querySelectorAll('.pill').forEach((btn) => {
+          const active = btn.dataset.intensity === value;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+        if (value) {
+          intensityField.classList.remove('invalid');
+        }
+      }
+
+      function resetForm() {
+        form.reset();
+        mealField.classList.remove('invalid');
+        intensityField.classList.remove('invalid');
+        setBelching('no');
+        setIntensity(null);
+        setQuickTime('now');
+      }
+
+      function createId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderEntries() {
+        const entries = loadEntries().slice().sort((a, b) => {
+          return new Date(b.time).getTime() - new Date(a.time).getTime();
+        });
+
+        deleteTimers.forEach((timerId) => clearTimeout(timerId));
+        deleteTimers.clear();
+
+        if (entries.length === 0) {
+          entriesContainer.innerHTML = `
+            <div class="empty-state">No entries yet. Add your first meal above.</div>
+          `;
+          return;
+        }
+
+        const groups = groupEntriesByDay(entries);
+        entriesContainer.innerHTML = groups
+          .map((group) => {
+            const header = `
+              <div class="day-divider">
+                <span>${escapeHtml(group.label)}</span>
+                <span class="day-count">${group.items.length} ${group.items.length === 1 ? 'entry' : 'entries'}</span>
+              </div>
+            `;
+            const cards = group.items.map((entry) => {
+              const flaggedClass = entry.belching ? ' flagged' : '';
+              const intensityClass = entry.belching && entry.intensity
+                ? ` intensity-${entry.intensity}`
+                : '';
+              const intensityRow = entry.belching
+                ? `<span class="belching-tag">Belching <strong>Yes${entry.intensity ? ' &middot; ' + escapeHtml(entry.intensity) : ''}</strong></span>`
+                : `<span>Belching <strong>No</strong></span>`;
+              const notesBlock = entry.notes
+                ? `<div class="entry-notes">${escapeHtml(entry.notes)}</div>`
+                : '';
+              return `
+                <article class="entry${flaggedClass}${intensityClass}" data-id="${entry.id}">
+                  <div class="entry-header">
+                    <h3 class="entry-title">${escapeHtml(entry.meal)}</h3>
+                    <span class="entry-time">${escapeHtml(formatTimeOnly(entry.time))}</span>
+                  </div>
+                  <div class="entry-meta">
+                    ${intensityRow}
+                  </div>
+                  ${notesBlock}
+                  <div class="entry-actions" data-actions>
+                    <button type="button" class="link-button danger" data-action="request-delete">Delete</button>
+                  </div>
+                </article>
+              `;
+            }).join('');
+            return header + cards;
+          })
+          .join('');
+      }
+
+      function requestDelete(entryEl) {
+        const id = entryEl.dataset.id;
+        const actions = entryEl.querySelector('[data-actions]');
+        actions.innerHTML = `
+          <button type="button" class="link-button confirm" data-action="confirm-delete">Confirm delete?</button>
+          <button type="button" class="link-button" data-action="cancel-delete">Cancel</button>
+        `;
+
+        const timerId = setTimeout(() => {
+          performDelete(id);
+        }, 2000);
+        deleteTimers.set(id, timerId);
+      }
+
+      function cancelDelete(entryEl) {
+        const id = entryEl.dataset.id;
+        const timerId = deleteTimers.get(id);
+        if (timerId) {
+          clearTimeout(timerId);
+          deleteTimers.delete(id);
+        }
+        const actions = entryEl.querySelector('[data-actions]');
+        actions.innerHTML = `
+          <button type="button" class="link-button danger" data-action="request-delete">Delete</button>
+        `;
+      }
+
+      function performDelete(id) {
+        const timerId = deleteTimers.get(id);
+        if (timerId) {
+          clearTimeout(timerId);
+          deleteTimers.delete(id);
+        }
+        const entries = loadEntries().filter((e) => e.id !== id);
+        saveEntries(entries);
+        renderEntries();
+      }
+
+      quickTimeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.time-chip');
+        if (!btn) return;
+        setQuickTime(btn.dataset.quick);
+      });
+
+      timeInput.addEventListener('input', () => {
+        if (quickTime !== 'custom') {
+          setQuickTime('custom');
+        }
+      });
+
+      belchingGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pill');
+        if (!btn) return;
+        setBelching(btn.dataset.belching);
+      });
+
+      intensityGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pill');
+        if (!btn) return;
+        const value = btn.dataset.intensity;
+        if (INTENSITY_VALUES.includes(value)) {
+          setIntensity(value);
+        }
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        let valid = true;
+
+        const mealValue = mealInput.value.trim();
+        if (!mealValue) {
+          mealField.classList.add('invalid');
+          valid = false;
+        } else {
+          mealField.classList.remove('invalid');
+        }
+
+        if (belching === 'yes' && !intensity) {
+          intensityField.classList.add('invalid');
+          valid = false;
+        } else {
+          intensityField.classList.remove('invalid');
+        }
+
+        if (!timeInput.value) {
+          setDatetimeToNow();
+        }
+
+        if (!valid) return;
+
+        let timeValue;
+        if (quickTime !== 'custom' && quickTime !== 'yesterday') {
+          timeValue = computeQuickTimeDate(quickTime).toISOString();
+        } else if (timeInput.value) {
+          timeValue = new Date(timeInput.value).toISOString();
+        } else {
+          timeValue = new Date().toISOString();
+        }
+
+        const entry = {
+          id: createId(),
+          meal: mealValue,
+          time: timeValue,
+          belching: belching === 'yes',
+          intensity: belching === 'yes' ? intensity : null,
+          notes: notesInput.value.trim()
+        };
+
+        const entries = loadEntries();
+        entries.push(entry);
+        saveEntries(entries);
+
+        resetForm();
+        renderEntries();
+      });
+
+      mealInput.addEventListener('input', () => {
+        if (mealInput.value.trim()) {
+          mealField.classList.remove('invalid');
+        }
+      });
+
+      entriesContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const entryEl = btn.closest('.entry');
+        if (!entryEl) return;
+        const action = btn.dataset.action;
+        if (action === 'request-delete') {
+          requestDelete(entryEl);
+        } else if (action === 'cancel-delete') {
+          cancelDelete(entryEl);
+        } else if (action === 'confirm-delete') {
+          performDelete(entryEl.dataset.id);
+        }
+      });
+
+      const exportBtn = document.getElementById('export-btn');
+      const importBtn = document.getElementById('import-btn');
+      const importFile = document.getElementById('import-file');
+      const dataStatus = document.getElementById('data-status');
+      let statusTimer = null;
+
+      function setStatus(message, isError) {
+        dataStatus.textContent = message;
+        dataStatus.classList.toggle('error', Boolean(isError));
+        if (statusTimer) clearTimeout(statusTimer);
+        if (message) {
+          statusTimer = setTimeout(() => {
+            dataStatus.textContent = '';
+            dataStatus.classList.remove('error');
+          }, 4000);
+        }
+      }
+
+      function isValidEntry(obj) {
+        return obj
+          && typeof obj === 'object'
+          && typeof obj.id === 'string'
+          && typeof obj.meal === 'string'
+          && typeof obj.time === 'string'
+          && typeof obj.belching === 'boolean'
+          && (obj.intensity === null || INTENSITY_VALUES.includes(obj.intensity))
+          && typeof obj.notes === 'string';
+      }
+
+      exportBtn.addEventListener('click', () => {
+        const entries = loadEntries();
+        const payload = {
+          app: 'meal-tracker',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          entries
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `meal-tracker-backup-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setStatus(`Exported ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}.`, false);
+      });
+
+      importBtn.addEventListener('click', () => {
+        importFile.value = '';
+        importFile.click();
+      });
+
+      importFile.addEventListener('change', () => {
+        const file = importFile.files && importFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const incoming = Array.isArray(parsed) ? parsed : parsed && parsed.entries;
+            if (!Array.isArray(incoming)) {
+              setStatus('Backup file is not in the expected format.', true);
+              return;
+            }
+            const valid = incoming.filter(isValidEntry);
+            if (valid.length === 0) {
+              setStatus('No valid entries found in that file.', true);
+              return;
+            }
+            const current = loadEntries();
+            const existingIds = new Set(current.map((e) => e.id));
+            let added = 0;
+            for (const entry of valid) {
+              if (!existingIds.has(entry.id)) {
+                current.push(entry);
+                existingIds.add(entry.id);
+                added++;
+              }
+            }
+            saveEntries(current);
+            renderEntries();
+            const skipped = valid.length - added;
+            const skippedNote = skipped > 0 ? ` (${skipped} already present)` : '';
+            setStatus(`Imported ${added} ${added === 1 ? 'entry' : 'entries'}${skippedNote}.`, false);
+          } catch (err) {
+            setStatus('Could not read that file. Is it a valid JSON backup?', true);
+          }
+        };
+        reader.onerror = () => {
+          setStatus('Could not read that file.', true);
+        };
+        reader.readAsText(file);
+      });
+
+      setQuickTime('now');
+      setBelching('no');
+      renderEntries();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      if ('storage' in navigator && 'persist' in navigator.storage) {
+        navigator.storage.persist().catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
